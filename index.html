@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JASYL QALA — 3D көше прототипі (Алматы)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-tod="day">
+  <div id="canvas-wrap" aria-label="JASYL QALA интерактивті 3D көше макеті"></div>
+
+  <!-- Top-left minimal wordmark -->
+  <header class="brand-chip" aria-label="Жоба атауы">
+    <div class="brand-dot"></div>
+    <div class="brand-copy">
+      <div class="brand-title">JASYL QALA <span class="brand-tag">3D</span></div>
+      <div class="brand-sub">Алматы · модульдік көше қимасы</div>
+    </div>
+  </header>
+
+  <!-- Top-right compact metric + camera reset -->
+  <div class="top-right">
+    <div class="metric-chip" title="3D сценадағы модельдік есеп (далалық өлшем емес)">
+      <div class="metric-item">
+        <span class="metric-label">Ауа (модель)</span>
+        <span class="metric-val" id="metric-temp">29,8 °C</span>
+      </div>
+      <div class="metric-sep"></div>
+      <div class="metric-item">
+        <span class="metric-label">Су сіңіру</span>
+        <span class="metric-val" id="metric-water">78%</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-orbit" title="Айналуды қосу/тоқтату (Space)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+    </button>
+    <button class="icon-btn" id="btn-reset" title="Бастапқы ракурс (R)">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+  </div>
+
+  <!-- Minimal floating hotspot detail card (shown only when a hotspot is clicked) -->
+  <aside class="hotspot-card" id="hotspot-card" hidden>
+    <button class="card-close" id="card-close" aria-label="Жабу">×</button>
+    <div class="card-kicker" id="card-kicker"></div>
+    <h2 class="card-title" id="card-title"></h2>
+    <div class="card-specs" id="card-specs"></div>
+    <div class="card-foot" id="card-foot"></div>
+  </aside>
+
+  <!-- Bottom slim architectural control dock -->
+  <nav class="dock" aria-label="3D басқару панелі">
+    <!-- Before / After morph -->
+    <div class="dock-group morph-group">
+      <button class="morph-end" id="btn-before" title="Қазіргі жағдай (0%)">Қазір</button>
+      <input type="range" id="morph-slider" min="0" max="100" value="100" aria-label="Қазір және Біздің шешім ауыстырғышы" />
+      <button class="morph-end active" id="btn-after" title="Біздің шешім (100%)">Шешім</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <!-- 4 concrete hotspots -->
+    <div class="dock-group" role="group" aria-label="Нысандар">
+      <button class="pill-btn" data-hotspot="busstop">Аялдама</button>
+      <button class="pill-btn" data-hotspot="park">Саябақ</button>
+      <button class="pill-btn" data-hotspot="aryk">Био-арық</button>
+      <button class="pill-btn" data-hotspot="facade">Фасад</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <!-- Physics overlays -->
+    <div class="dock-group" role="group" aria-label="Физика қабаттары">
+      <button class="pill-btn toggle-btn" id="btn-wind" aria-pressed="false" title="Тау желі және салқындау ағыны">
+        <span class="dot dot-wind"></span>Жел
+      </button>
+      <button class="pill-btn toggle-btn" id="btn-rain" aria-pressed="false" title="Нөсер суы мен био-арық">
+        <span class="dot dot-rain"></span>Су
+      </button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <!-- Time of day -->
+    <div class="dock-group seg-group" role="group" aria-label="Күн уақыты">
+      <button class="seg-btn" data-tod="morning" title="Таң">Таң</button>
+      <button class="seg-btn active" data-tod="day" title="Талтүс">Күн</button>
+      <button class="seg-btn" data-tod="dusk" title="Кеш">Кеш</button>
+    </div>
+  </nav>
+
+  <!-- Subtle bottom-left interaction hint & honest label -->
+  <div class="hint-line">Тышқанмен айналдыру · 1–4 нысандар · жобалық 3D концепт</div>
+
+  <!-- Loading overlay -->
+  <div class="loader" id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-text">3D макет жүктелуде…</div>
+  </div>
+
+  <!-- Fallback if WebGL unavailable -->
+  <div class="webgl-error" id="webgl-error" hidden>
+    <strong>WebGL қолжетімсіз</strong>
+    <p>Браузерде аппараттық үдетуді қосып немесе басқа браузермен ашып көріңіз.</p>
+  </div>
+
+  <script type="module" src="./js/ui.js"></script>
+</body>
+</html>
