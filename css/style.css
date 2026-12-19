@@ -454,18 +454,18 @@ body[data-tod="dusk"] .seg-group {
   border-radius: 9px;
 }
 
-/* Subtle bottom-left hint */
+/* Subtle top-left interaction hint (below brand chip, zero overlap with dock) */
 .hint-line {
   position: fixed;
-  bottom: 5px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 10px;
-  letter-spacing: 0.03em;
+  top: 68px;
+  left: 20px;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
   color: var(--muted);
-  opacity: 0.72;
+  opacity: 0.78;
   pointer-events: none;
   white-space: nowrap;
+  z-index: 8;
 }
 
 /* Loader */

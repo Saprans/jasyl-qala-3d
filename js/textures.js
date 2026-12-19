@@ -38,15 +38,10 @@ export function createAsphaltTexture() {
     g.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
     g.fillRect(rnd() * 512, rnd() * 512, 2, 2);
   }
-  // Faint wear streaks
+  // Faint wear streaks (lane dashes rendered cleanly in 3D so crosswalk stays crisp)
   g.fillStyle = 'rgba(255,255,255,0.03)';
   g.fillRect(0, 120, 512, 70);
   g.fillRect(0, 320, 512, 70);
-  // Subtle road lane dashes
-  g.fillStyle = 'rgba(235,238,240,0.82)';
-  for (let x = 20; x < 512; x += 128) {
-    g.fillRect(x, 248, 66, 12);
-  }
   return finalizeTex(c, 3, 1);
 }
 

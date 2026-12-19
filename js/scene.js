@@ -327,6 +327,15 @@ export class JasylStreetScene {
     curb.castShadow = true;
     this.scene.add(curb);
 
+    // Clean 3D road lane dashes (skipping the zebra crosswalk zone x ∈ [1.4, 6.9]!)
+    const dashMat = new THREE.MeshStandardMaterial({ color: 0xeaebec, roughness: 0.74 });
+    [-12.2, -9.2, -6.2, -3.2, -0.2, 8.2, 11.2].forEach((dx) => {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.012, 0.14), dashMat);
+      dash.position.set(dx, 0.025, 6.68);
+      dash.receiveShadow = true;
+      this.scene.add(dash);
+    });
+
     // Zebra crosswalk leading toward the smart bus stop
     const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf1f3f2, roughness: 0.72 });
     for (let i = 0; i < 6; i++) {
@@ -336,32 +345,33 @@ export class JasylStreetScene {
       this.scene.add(st);
     }
 
-    // Plaza / Park base slab: BEFORE (cracked dirt/asphalt) always sits under, AFTER (eco-pavers) lifts/fades smoothly
+    // Plaza / Park base slab: BEFORE (cracked dirt/asphalt) covers full plot behind aryk; AFTER (eco-pavers) lifts/fades smoothly
     const barrenSlab = new THREE.Mesh(
-      new THREE.BoxGeometry(28.02, 0.08, 7.4),
+      new THREE.BoxGeometry(28.02, 0.08, 11.78),
       new THREE.MeshStandardMaterial({ map: this.tex.barren, roughness: 0.96 })
     );
-    barrenSlab.position.set(0, 0.01, -0.82);
+    barrenSlab.position.set(0, 0.01, -3.05);
     barrenSlab.receiveShadow = true;
     this.scene.add(barrenSlab);
 
     const ecoSlab = new THREE.Mesh(
-      new THREE.BoxGeometry(27.98, 0.1, 7.36),
+      new THREE.BoxGeometry(27.98, 0.1, 11.74),
       new THREE.MeshStandardMaterial({ map: this.tex.ecoPaver, roughness: 0.84 })
     );
-    ecoSlab.position.set(0, 0.03, -0.82);
+    ecoSlab.position.set(0, 0.03, -3.05);
     ecoSlab.receiveShadow = true;
     this.ecoSlab = ecoSlab;
     this.afterGroups.push({ obj: ecoSlab, mode: 'slab' });
     this.scene.add(ecoSlab);
 
-    // Lush lawn mounds inside Pocket Park (AFTER)
+    // Lush lawn mounds inside Pocket Park + framing right back corner (AFTER)
     const lawnMat = new THREE.MeshStandardMaterial({ color: 0x4b8744, roughness: 0.92 });
     const lawnGroup = new THREE.Group();
     const lawnPatches = [
       { x: -10.8, z: -0.6, sx: 4.5, sz: 4.2, h: 0.16 },
       { x: -1.6, z: -2.2, sx: 4.8, sz: 3.0, h: 0.14 },
       { x: 1.8, z: 1.2, sx: 3.2, sz: 2.0, h: 0.11 },
+      { x: 9.2, z: -5.4, sx: 8.6, sz: 6.2, h: 0.14 },
     ];
     lawnPatches.forEach((lp) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(lp.sx, lp.h, lp.sz), lawnMat);
@@ -535,6 +545,13 @@ export class JasylStreetScene {
         const glass = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 0.15), winMat);
         glass.position.set(wx, wy, -4.67);
         bGrp.add(glass);
+        // Architectural window mullions so evening glow looks realistic, not flat yellow squares
+        const mullV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.26, 0.17), frameMat);
+        mullV.position.set(wx, wy, -4.66);
+        bGrp.add(mullV);
+        const mullH = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.05, 0.17), frameMat);
+        mullH.position.set(wx, wy + 0.14, -4.66);
+        bGrp.add(mullH);
 
         // Minimalist balcony slab on alternate floors
         if (col === 1 && fl >= 1) {
@@ -575,20 +592,20 @@ export class JasylStreetScene {
     lwSide.castShadow = true;
     wallGrp.add(lwSide);
 
-    // 3D protruding botanical fern puffs along living wall so it catches real sunlight & shadows!
+    // Refined 3D botanical tufts along living wall so modular steel cassette grid stays crisp
     const rnd = mulberry(404);
     const leafCols = [0x3d8848, 0x4da053, 0x2c6838, 0x67b159];
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < 42; i++) {
       const puff = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.22 + rnd() * 0.22, 1),
+        new THREE.DodecahedronGeometry(0.14 + rnd() * 0.12, 1),
         new THREE.MeshStandardMaterial({
           color: leafCols[Math.floor(rnd() * leafCols.length)],
           roughness: 0.85,
           flatShading: true,
         })
       );
-      puff.position.set(-2.35 + rnd() * 5.05, 1.3 + rnd() * 8.0, -4.38);
-      puff.scale.set(1.1, 0.8, 0.55);
+      puff.position.set(-2.35 + rnd() * 5.05, 1.25 + rnd() * 8.1, -4.39);
+      puff.scale.set(1.15, 0.85, 0.36);
       puff.castShadow = true;
       wallGrp.add(puff);
     }
@@ -791,16 +808,22 @@ export class JasylStreetScene {
     const bikeMat = new THREE.MeshStandardMaterial({ color: 0x1e8f65, roughness: 0.4, metalness: 0.6 });
     [1.82, 2.44].forEach((bx) => {
       const bk = new THREE.Group();
-      bk.position.set(bx, 0.36, -0.35);
+      bk.position.set(bx, 0.33, -0.35);
       [-0.36, 0.36].forEach((wz) => {
-        const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.028, 6, 14), steelMat);
+        const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.028, 6, 14), steelMat);
         wheel.position.z = wz;
         wheel.rotation.y = Math.PI / 2;
         bk.add(wheel);
       });
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.72), bikeMat);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.68), bikeMat);
       frame.position.y = 0.16;
       bk.add(frame);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.04), steelMat);
+      bar.position.set(0, 0.44, -0.34);
+      bk.add(bar);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.2), steelMat);
+      seat.position.set(0, 0.39, 0.22);
+      bk.add(seat);
       parkGrp.add(bk);
     });
 
@@ -817,6 +840,21 @@ export class JasylStreetScene {
       pl.position.set(lx, 2.9, lz);
       this.lampLights.push(pl);
       this.scene.add(pl);
+    });
+
+    // Add crisp extra trees & meadow shrubs behind the bus stop (x ∈ [6, 12.6], z ∈ [-6.8, -3.5])
+    parkGrp.add(this._makeTree(7.4, -5.6, 1.18, 71));
+    parkGrp.add(this._makeTree(10.8, -6.2, 1.04, 83));
+    const shrubCols = [0x3d7c43, 0x55964e, 0x6ca85a];
+    [[5.8, -3.2], [6.7, -3.0], [11.8, -3.4], [12.4, -4.1], [8.8, -3.8], [9.6, -4.2]].forEach(([sx, sz], si) => {
+      const sh = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.45 + (si % 2) * 0.14, 1),
+        new THREE.MeshStandardMaterial({ color: shrubCols[si % shrubCols.length], roughness: 0.85, flatShading: true })
+      );
+      sh.scale.set(1.2, 0.72, 1.1);
+      sh.position.set(sx, 0.36, sz);
+      sh.castShadow = true;
+      parkGrp.add(sh);
     });
 
     this.afterGroups.push({ obj: parkGrp, mode: 'rise' });
@@ -1326,7 +1364,7 @@ export class JasylStreetScene {
 
     // Smooth morph interpolation
     if (Math.abs(this.targetMorph - this.morph) > 0.002) {
-      this._applyMorph(this.morph + (this.targetMorph - this.morph) * Math.min(1, dt * 6));
+      this._applyMorph(this.morph + (this.targetMorph - this.morph) * Math.min(1, dt * 11));
     }
 
     // Smooth camera fly-to easing
@@ -1359,22 +1397,20 @@ export class JasylStreetScene {
       pos.needsUpdate = true;
     }
 
-    // Animated electric bus smoothly rolling past and stopping briefly at «Қалқаман» stop
+    // Animated electric bus smoothly rolling past and stopping right inside frame at «Қалқаман» stop
     if (this.ebus && this.ebus.visible) {
-      const cycle = this.elapsed % 18;
-      let bx = 22;
-      if (cycle < 5.5) {
-        bx = 20 - (cycle / 5.5) * 11.6;
-        // smooth ease-out approaching stop
-        const t = cycle / 5.5;
-        bx = 20 - (1 - Math.pow(1 - t, 2.2)) * 11.6;
-      } else if (cycle < 9.0) {
-        bx = 8.4; // paused at smart stop
-      } else if (cycle < 15.5) {
-        const t = (cycle - 9.0) / 6.5;
-        bx = 8.4 - Math.pow(t, 1.8) * 30;
+      const cycle = this.elapsed % 20;
+      let bx = 7.4;
+      if (cycle < 4.5) {
+        bx = 7.4; // starts right at stop on initial hero load!
+      } else if (cycle < 11.5) {
+        const t = (cycle - 4.5) / 7.0;
+        bx = 7.4 - Math.pow(t, 1.5) * 28;
+      } else if (cycle < 14.0) {
+        bx = 22;
       } else {
-        bx = 22; // off-stage wait before next bus
+        const t = (cycle - 14.0) / 6.0;
+        bx = 22 - (1 - Math.pow(1 - t, 2.2)) * 14.6;
       }
       this.ebus.position.x = bx;
     }

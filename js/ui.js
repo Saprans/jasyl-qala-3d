@@ -82,7 +82,7 @@ try {
     metricWater.textContent = `${water}%`;
   };
   scene._applyMorph(1.0);
-  setTimeout(() => loader.classList.add('done'), 320);
+  requestAnimationFrame(() => requestAnimationFrame(() => loader.classList.add('done')));
 } catch (err) {
   console.error('WebGL init failed:', err);
   loader.classList.add('done');
