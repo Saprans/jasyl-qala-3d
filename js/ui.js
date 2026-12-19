@@ -12,7 +12,7 @@ const HOTSPOTS = {
       ['Қуат', 'LED табло мен түнгі жарық автономды'],
       ['Бағалау құны', '≈ 8,4 млн ₸ / 1 аялдама'],
     ],
-    foot: 'Аялдамадағы күн соққысын азайтып, қоғамдық көлік күтуін жайлы етеді.',
+    foot: 'Аялдамадағы күн соққысын азайтып, қоғамдық көлік күтуін жайлы етеді',
   },
   park: {
     kicker: '02 · «Саялы» шағын саябағы',
@@ -20,25 +20,25 @@ const HOTSPOTS = {
     pos: [-11.8, 6.2, 11.4],
     target: [-5.6, 1.2, -0.6],
     specs: [
-      ['Төсеніш', 'Шөп жікті гексагонал эко-плитка'],
-      ['Көлеңке', 'Балқарағай пергола + 5 тал-терек'],
-      ['Инфрақұрылым', 'Орындық, велотұрақ, сұрыптау жәшігі'],
+      ['Төсеніш', 'Шөп жікті өткізгіш эко-тас'],
+      ['Көлеңке', 'Балқарағай пергола + аралас ағаштар'],
+      ['Инфрақұрылым', 'Орындық, велотұрақ, инклюзивті жол'],
       ['Бағалау құны', '≈ 24,5 млн ₸ (пилот құрамында)'],
     ],
-    foot: 'Бұрынғы бос автотұрақтың орнында 300 м радиустағы тұрғындарға демалыс аймағы ашылады.',
+    foot: 'Бос автотұрақтың орнында 300 м радиустағы тұрғындарға демалыс аймағы ашылады',
   },
   aryk: {
     kicker: '03 · Алматы гидрологиясы',
     title: 'Био-арық және жерасты резервуар',
     pos: [6.8, 3.2, 11.8],
-    target: [-1.0, -0.6, 3.8],
+    target: [-1.0, -0.4, 3.6],
     specs: [
-      ['Арна', 'Мамық тас, өзен қиыршығы, қамыс'],
+      ['Арна', 'Өзен қиыршығы, мүк тас, қырыққұлақ'],
       ['Сіңіру', '12% → 78% (жаңбыр суын ұстау)'],
-      ['Өткел', 'Инклюзивті ағаш көпіршелер + тор'],
+      ['Өткел', 'Инклюзивті ағаш көпіршелер мен тор'],
       ['Бағалау құны', '≈ 6,2 млн ₸ / 28 м қима'],
     ],
-    foot: 'Алматының тау суын асфальттан өткізбей, ағаш тамырына және қиыршық қабатына сіңіреді.',
+    foot: 'Тау суын асфальттан өткізбей, ағаш тамырына және қиыршық қабатына сіңіреді',
   },
   facade: {
     kicker: '04 · Пассивті салқындату',
@@ -51,12 +51,14 @@ const HOTSPOTS = {
       ['Әсер (модель)', 'Қабырғаның қызуы ~5–7 °C төмендейді'],
       ['Бағалау құны', '≈ 9,4 млн ₸ / 1 қаптама'],
     ],
-    foot: 'Бос оңтүстік қабырғаны табиғи термосқа айналдырып, үй ішін ыстықтан қорғайды.',
+    foot: 'Оңтүстік бос қабырғаны табиғи термосқа айналдырып, үй ішін ыстықтан қорғайды',
   },
 };
 
 const wrap = document.getElementById('canvas-wrap');
 const loader = document.getElementById('loader');
+const loaderFill = document.getElementById('loader-fill');
+const loaderMeta = document.getElementById('loader-meta');
 const errorBox = document.getElementById('webgl-error');
 const metricTemp = document.getElementById('metric-temp');
 const metricWater = document.getElementById('metric-water');
@@ -76,13 +78,21 @@ const cardFoot = document.getElementById('card-foot');
 
 let scene;
 try {
-  scene = new JasylStreetScene(wrap);
+  scene = new JasylStreetScene(wrap, {
+    onProgress: (ratio, label) => {
+      loaderFill.style.width = `${Math.max(8, Math.round(ratio * 100))}%`;
+      if (label) loaderMeta.textContent = label;
+    },
+    onReady: () => {
+      loaderFill.style.width = '100%';
+      requestAnimationFrame(() => requestAnimationFrame(() => loader.classList.add('done')));
+    },
+  });
   scene.onMetrics = (temp, water) => {
     metricTemp.textContent = `${temp} °C`;
     metricWater.textContent = `${water}%`;
   };
   scene._applyMorph(1.0);
-  requestAnimationFrame(() => requestAnimationFrame(() => loader.classList.add('done')));
 } catch (err) {
   console.error('WebGL init failed:', err);
   loader.classList.add('done');
@@ -110,7 +120,7 @@ function openHotspot(key) {
   cardKicker.textContent = hs.kicker;
   cardTitle.textContent = hs.title;
   cardSpecs.innerHTML = hs.specs
-    .map(([k, v]) => `<div class="spec-row"><span class="spec-k">${k}</span><span class="spec-v">${v}</span></div>`)
+    .map(([k, v]) => `<div class="spec-row"><dt class="spec-k">${k}</dt><dd class="spec-v">${v}</dd></div>`)
     .join('');
   cardFoot.textContent = hs.foot;
   card.hidden = false;
@@ -167,7 +177,6 @@ btnReset.addEventListener('click', () => {
   scene?.resetCamera();
 });
 
-// Keyboard shortcuts for clean presentation control on projector
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (e.key === '1') openHotspot('busstop');
