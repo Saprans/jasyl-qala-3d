@@ -169,3 +169,195 @@ export function createSedumRoofTexture() {
   }
   return finalizeTex(c, 2, 1);
 }
+
+// фасады алматинских домов (панельки, 9-этажки, новые жк, бизнес-башни)
+export function createAlmatyFacadeTexture(variant = 'panel5') {
+  const [c, g] = makeCanvas(512, 512);
+  const rnd = mulberry(variant.length * 137 + variant.charCodeAt(0) * 19);
+
+  if (variant === 'glass20') {
+    g.fillStyle = '#536875';
+    g.fillRect(0, 0, 512, 512);
+    const cols = 8;
+    const rows = 16;
+    const cw = 512 / cols;
+    const rh = 512 / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const shade = 0.8 + rnd() * 0.35;
+        const gr = Math.round(92 * shade);
+        const gg = Math.round(122 * shade);
+        const gb = Math.round(142 * shade);
+        g.fillStyle = `rgb(${gr},${gg},${gb})`;
+        g.fillRect(col * cw + 3, r * rh + 3, cw - 6, rh - 6);
+        g.fillStyle = 'rgba(225,240,248,0.16)';
+        g.fillRect(col * cw + 4, r * rh + 4, cw - 8, (rh - 8) * 0.32);
+      }
+      g.fillStyle = '#38464f';
+      g.fillRect(0, r * rh, 512, 4);
+    }
+    return finalizeTex(c, 1, 1);
+  }
+
+  const cfg = {
+    panel5: { base: '#c4baa8', alt: '#b8ad9b', seam: '#918777', cols: 6, rows: 5, win: '#2a373e', bal: '#aba292', warm: 0.14 },
+    tower9: { base: '#bcae94', alt: '#af9f85', seam: '#8f8168', cols: 6, rows: 9, win: '#27343b', bal: '#d4cab8', warm: 0.18 },
+    modern14: { base: '#cfc7b9', alt: '#c2b9aa', seam: '#9e9484', cols: 8, rows: 12, win: '#233037', bal: '#747c80', warm: 0.2 },
+  }[variant] || { base: '#c4baa8', alt: '#b8ad9b', seam: '#918777', cols: 6, rows: 5, win: '#2a373e', bal: '#aba292', warm: 0.14 };
+
+  g.fillStyle = cfg.base;
+  g.fillRect(0, 0, 512, 512);
+
+  // легкая зернистость штукатурки/бетона
+  for (let i = 0; i < 2200; i++) {
+    const a = 0.03 + rnd() * 0.04;
+    g.fillStyle = rnd() > 0.5 ? `rgba(255,252,245,${a})` : `rgba(80,72,62,${a})`;
+    g.fillRect(rnd() * 512, rnd() * 512, 6 + rnd() * 14, 6 + rnd() * 14);
+  }
+
+  const cw = 512 / cfg.cols;
+  const rh = 512 / cfg.rows;
+
+  // швы панелей
+  g.strokeStyle = cfg.seam;
+  g.lineWidth = variant === 'modern14' ? 2 : 3;
+  for (let r = 0; r <= cfg.rows; r++) {
+    g.beginPath();
+    g.moveTo(0, r * rh);
+    g.lineTo(512, r * rh);
+    g.stroke();
+  }
+  for (let col = 0; col <= cfg.cols; col++) {
+    g.beginPath();
+    g.moveTo(col * cw, 0);
+    g.lineTo(col * cw, 512);
+    g.stroke();
+  }
+
+  for (let r = 0; r < cfg.rows; r++) {
+    for (let col = 0; col < cfg.cols; col++) {
+      const x = col * cw;
+      const y = r * rh;
+
+      // вертикальная полоса подъезда в 9-этажках
+      if (variant === 'tower9' && col === Math.floor(cfg.cols / 2)) {
+        g.fillStyle = cfg.alt;
+        g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+      }
+
+      const ww = cw * (variant === 'modern14' ? 0.62 : 0.52);
+      const wh = rh * (variant === 'modern14' ? 0.58 : 0.50);
+      const wx = x + (cw - ww) / 2;
+      const wy = y + (rh - wh) / 2 - rh * 0.04;
+
+      // откос и рама
+      g.fillStyle = '#3f423e';
+      g.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
+      g.fillStyle = rnd() < cfg.warm ? '#5a6360' : cfg.win;
+      g.fillRect(wx, wy, ww, wh);
+
+      // переплет рамы
+      g.fillStyle = '#dcd9d0';
+      g.fillRect(wx + ww * 0.48, wy, 2, wh);
+      g.fillRect(wx, wy + wh * 0.36, ww, 2);
+
+      // лоджии/балконы на типовых советских домах
+      const hasBalcony = (variant === 'panel5' && r < cfg.rows - 1 && (col % 2 === 1))
+        || (variant === 'tower9' && (col === 1 || col === 4))
+        || (variant === 'modern14' && (col % 3 === 0));
+      if (hasBalcony) {
+        g.fillStyle = cfg.bal;
+        g.fillRect(wx - 6, wy + wh * 0.56, ww + 12, rh * 0.34);
+        g.strokeStyle = 'rgba(40,42,38,0.45)';
+        g.lineWidth = 2;
+        g.strokeRect(wx - 6, wy + wh * 0.56, ww + 12, rh * 0.34);
+      }
+
+      // редкие кондеры как в реальной алмате
+      if (variant !== 'modern14' && rnd() > 0.78) {
+        g.fillStyle = '#e7e5df';
+        g.fillRect(wx + ww + 4, wy + wh * 0.62, 10, 7);
+        g.fillStyle = '#5c5b57';
+        g.fillRect(wx + ww + 6, wy + wh * 0.64, 4, 4);
+      }
+    }
+  }
+  return finalizeTex(c, 1, 1);
+}
+
+// маска окон для вечера — светятся только случайные квартиры, не стены!
+export function createAlmatyWindowEmissiveTexture(variant = 'panel5') {
+  const [c, g] = makeCanvas(512, 512);
+  g.fillStyle = '#000000';
+  g.fillRect(0, 0, 512, 512);
+  const rnd = mulberry(variant.length * 419 + variant.charCodeAt(0) * 53);
+
+  if (variant === 'glass20') {
+    const cols = 8;
+    const rows = 16;
+    const cw = 512 / cols;
+    const rh = 512 / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        if (rnd() < 0.42) {
+          g.fillStyle = rnd() < 0.35 ? '#ffd89e' : '#9ed2f5';
+          g.fillRect(col * cw + 5, r * rh + 4, cw - 10, rh - 8);
+        }
+      }
+    }
+    return finalizeTex(c, 1, 1);
+  }
+
+  const cfg = {
+    panel5: { cols: 6, rows: 5, wf: 0.52, hf: 0.50 },
+    tower9: { cols: 6, rows: 9, wf: 0.52, hf: 0.50 },
+    modern14: { cols: 8, rows: 12, wf: 0.62, hf: 0.58 },
+  }[variant] || { cols: 6, rows: 5, wf: 0.52, hf: 0.50 };
+
+  const cw = 512 / cfg.cols;
+  const rh = 512 / cfg.rows;
+  for (let r = 0; r < cfg.rows; r++) {
+    for (let col = 0; col < cfg.cols; col++) {
+      if (rnd() > 0.36) continue;
+      const x = col * cw;
+      const y = r * rh;
+      const ww = cw * cfg.wf;
+      const wh = rh * cfg.hf;
+      const wx = x + (cw - ww) / 2;
+      const wy = y + (rh - wh) / 2 - rh * 0.04;
+      g.fillStyle = rnd() < 0.25 ? '#ffe7b3' : '#ffbd69';
+      g.fillRect(wx + 2, wy + 2, ww - 4, wh - 4);
+    }
+  }
+  return finalizeTex(c, 1, 1);
+}
+
+// вывески на первом этаже (казахский, без кислотных цветов)
+export function createAlmatyShopfrontTexture() {
+  const [c, g] = makeCanvas(512, 128);
+  g.fillStyle = '#252724';
+  g.fillRect(0, 0, 512, 128);
+  const items = [
+    ['ДҮКЕН', '#1b5e43'],
+    ['ДӘРІХАНА', '#2a6f8f'],
+    ['КОФЕ', '#5c4b3a'],
+    ['НАУБАЙХАНА', '#70583f'],
+  ];
+  const w = 512 / items.length;
+  items.forEach(([label, col], i) => {
+    const x = i * w;
+    g.fillStyle = col;
+    g.fillRect(x + 6, 10, w - 12, 34);
+    g.fillStyle = '#f4f0e8';
+    g.font = '600 18px "IBM Plex Sans", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(label, x + w / 2, 28);
+    g.fillStyle = '#2a363c';
+    g.fillRect(x + 8, 52, w - 16, 66);
+    g.strokeStyle = 'rgba(255,244,220,0.22)';
+    g.lineWidth = 2;
+    g.strokeRect(x + 8, 52, w - 16, 66);
+  });
+  return finalizeTex(c, 1, 1);
+}
