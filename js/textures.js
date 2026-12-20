@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+// процедурные канвас текстуры для табличек, крыш и стен
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;

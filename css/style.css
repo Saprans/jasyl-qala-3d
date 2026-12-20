@@ -1,4 +1,4 @@
-/* Warm architectural drafting ramp — derived with unslop (CC BY 4.0) */
+/* стили 3d макета, палитра из unslop */
 :root {
   --bg: #f4f2ee;
   --surface: #fdfbf7;
@@ -68,7 +68,7 @@ html, body {
   height: 100%;
 }
 
-/* Shared solid surface chrome */
+/* общие панели */
 .sheet-brand,
 .metric-panel,
 .icon-btn,
@@ -80,7 +80,7 @@ html, body {
   transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease);
 }
 
-/* Top-left title block */
+/* шапка слева */
 .sheet-brand {
   position: fixed;
   top: 16px;
@@ -119,7 +119,7 @@ html, body {
   margin-top: 2px;
 }
 
-/* Top-right metrics & camera controls */
+/* показатели справа */
 .top-right {
   position: fixed;
   top: 16px;
@@ -194,7 +194,7 @@ html, body {
   border-color: var(--accent);
 }
 
-/* Solid detail panel for clicked/selected hotspot */
+/* карточка точки */
 .hotspot-card {
   position: fixed;
   top: 76px;
@@ -297,7 +297,7 @@ html, body {
   color: var(--text-2);
 }
 
-/* Keycaps */
+/* хоткеи */
 kbd {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11px;
@@ -310,7 +310,7 @@ kbd {
   color: var(--text-3);
 }
 
-/* Bottom control bar (12px outer, 4px pad => 8px inner radius) */
+/* нижний док */
 .dock {
   position: fixed;
   bottom: 16px;
@@ -345,7 +345,7 @@ kbd {
   flex-shrink: 0;
 }
 
-/* Before / After morph control */
+/* ползунок до/после */
 .morph-group {
   gap: 8px;
   padding: 0 4px;
@@ -412,7 +412,7 @@ kbd {
   cursor: pointer;
 }
 
-/* Nav & toggle buttons */
+/* кнопки хотспотов и слоев */
 .nav-btn,
 .seg-btn {
   height: 32px;
@@ -480,7 +480,7 @@ body[data-tod="dusk"] .nav-btn.active kbd {
   color: var(--accent);
 }
 
-/* Time of day segmented control */
+/* утро/день/вечер */
 .seg-group {
   background: var(--raised);
   padding: 2px;
@@ -502,7 +502,7 @@ body[data-tod="dusk"] .nav-btn.active kbd {
   box-shadow: var(--shadow-sm);
 }
 
-/* Loading sheet */
+/* загрузка */
 .loader {
   position: fixed;
   inset: 0;

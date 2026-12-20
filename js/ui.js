@@ -1,5 +1,6 @@
-import { JasylStreetScene } from './scene.js';
+import { JasylStreetScene } from './scene.js?v=20261221b';
 
+// точки куда камера летает по кнопкам 1-4
 const HOTSPOTS = {
   busstop: {
     kicker: '01 · «Қалқаман» модулі',

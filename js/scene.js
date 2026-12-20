@@ -22,7 +22,7 @@ function mulberry(seed) {
   };
 }
 
-// Smooth value noise for the Ile-Alatau alpine ridge silhouette
+// шум для гор на фоне (заилийский алатау)
 function hash2(ix, iz) {
   const n = Math.sin(ix * 127.1 + iz * 311.7) * 43758.5453123;
   return n - Math.floor(n);
@@ -95,6 +95,7 @@ export class JasylStreetScene {
     this._initControls();
 
     this.running = true;
+    // тормозим рендер если вкладка свернута чтоб ноут не шумел
     document.addEventListener('visibilitychange', () => {
       this.tabHidden = document.hidden;
       if (this.tabHidden) {
@@ -109,7 +110,7 @@ export class JasylStreetScene {
     });
     this._tick();
 
-    // Load real CC0 day HDRI, PBR textures & GLB/GLTF models (dusk HDRI is lazy-loaded)
+    // вечерний hdri грузим ток когда надо, зря трафик не жжем
     this._loadAllAssets()
       .then(() => {
         this._buildMountains();
@@ -141,7 +142,7 @@ export class JasylStreetScene {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
     this.camera = new THREE.PerspectiveCamera(38, w / h, 0.3, 420);
-    // Bold hero framing showing the full 52×34 m Almaty urban quarter and peaks
+    // камера чуть дальше чтоб весь квартал и горы влезли в кадр
     this.camera.position.set(34.0, 20.0, 38.0);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -186,7 +187,7 @@ export class JasylStreetScene {
     this.rimLight.position.set(-34, 15, -28);
     this.scene.add(this.rimLight);
 
-    // Local warm dusk architectural lights
+    // теплый свет на вечер
     this.stopLight = new THREE.PointLight(0xffcb82, 0, 16, 1.6);
     this.stopLight.position.set(12.5, 3.0, 1.2);
     this.scene.add(this.stopLight);
@@ -252,7 +253,7 @@ export class JasylStreetScene {
     ];
 
     const modelDefs = [
-      // Quaternius CC0 Nature & Street
+      // деревья и фонари (quaternius)
       ['treeC1', './assets/models/quaternius/CommonTree_1.glb'],
       ['treeC2', './assets/models/quaternius/CommonTree_2.glb'],
       ['treeC3', './assets/models/quaternius/CommonTree_3.glb'],
@@ -267,11 +268,11 @@ export class JasylStreetScene {
       ['rockQ2', './assets/models/quaternius/Rock_Moss_2.glb'],
       ['streetlight', './assets/models/quaternius/Streetlight_Single.glb'],
       ['trafficlight', './assets/models/quaternius/TrafficLight.glb'],
-      // Poly Haven CC0 Botanical & Rocks
+      // растения и камни (poly haven)
       ['fern', './assets/models/polyhaven/fern_02/fern_02_1k.gltf'],
       ['sorrel', './assets/models/polyhaven/shrub_sorrel_01/shrub_sorrel_01_1k.gltf'],
       ['rockPH', './assets/models/polyhaven/rock_moss_set_01/rock_moss_set_01_1k.gltf'],
-      // Kenney CC0 Vehicles & Urban Furniture
+      // машины и лавки (kenney)
       ['sedan', './assets/models/kenney/car/sedan.glb'],
       ['suv', './assets/models/kenney/car/suv.glb'],
       ['taxi', './assets/models/kenney/car/taxi.glb'],
@@ -390,7 +391,7 @@ export class JasylStreetScene {
     );
   }
 
-  // Helper: clone a loaded model, normalize its world height & ground-snap min.y to baseY
+  // клонируем модельку, подгоняем высоту и ставим ровно на землю
   _placeModel(key, { x = 0, y = 0, z = 0, height = 1, ry = 0, rx = 0, rz = 0, tint = null, subIndex = null } = {}) {
     const src = this.models[key];
     if (!src) return null;
@@ -437,7 +438,7 @@ export class JasylStreetScene {
   }
 
   _buildMountains() {
-    // Grand Ile-Alatau alpine ridge framed behind the 52×34 m quarter (-Z = south)
+    // горы на юге (-Z)
     const ridgeGrp = new THREE.Group();
     const w = 340;
     const d = 110;
@@ -487,7 +488,7 @@ export class JasylStreetScene {
     this.mountains = ridgeGrp;
     this.scene.add(ridgeGrp);
 
-    // Architectural drafting floor beneath the cutaway plinth
+    // пол под макетом
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(240, 64),
       new THREE.MeshStandardMaterial({ color: 0xe0dcd3, roughness: 0.98, metalness: 0.0 })
@@ -518,18 +519,18 @@ export class JasylStreetScene {
     const gravelMat = this._pbrMat('gravel', 0x7b7871, { normalScale: 0.6 });
     const darkBaseMat = new THREE.MeshStandardMaterial({ color: 0x262421, roughness: 0.86, metalness: 0.1 });
 
-    // Main cutaway soil plinth (52 × 34 m urban quarter module)
+    // сам кусок земли 52x34м
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(52, 2.78, 34), soilMat);
     plinth.position.set(0, -1.41, 0);
     plinth.receiveShadow = true;
     this.scene.add(plinth);
 
-    // Crisp dark architectural museum base tray
+    // подставка снизу
     const rim = new THREE.Mesh(new THREE.BoxGeometry(52.4, 0.18, 34.4), darkBaseMat);
     rim.position.set(0, -2.75, 0);
     this.scene.add(rim);
 
-    // Front cutaway aquifer chamber (28 m wide along Z = +17.02)
+    // срез с водой спереди
     const aquiferBg = new THREE.Mesh(new THREE.BoxGeometry(28.0, 0.84, 0.12), gravelMat);
     aquiferBg.position.set(-8.0, -1.72, 17.01);
     this.scene.add(aquiferBg);
@@ -561,14 +562,14 @@ export class JasylStreetScene {
     fR.position.set(6.04, -1.72, 17.02);
     this.scene.add(fTop, fBot, fL, fR);
 
-    // Left cutaway aquifer chamber (14 m wide along X = -26.02)
+    // срез слева
     const sideAqua = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.74, 14.0), aquaMat);
     sideAqua.position.set(-26.01, -1.86, -1.5);
     sideAqua.scale.y = 0.35;
     this.sideAquiferWater = sideAqua;
     this.scene.add(sideAqua);
 
-    // Underground root fibers peeking cleanly on the left cutaway face
+    // корни в разрезе
     const rootMat = new THREE.MeshStandardMaterial({ color: 0x5c422c, roughness: 0.92 });
     const rootGrp = new THREE.Group();
     [-5.8, -3.2, -0.6, 2.0].forEach((rz, i) => {
@@ -584,14 +585,14 @@ export class JasylStreetScene {
     this.afterGroups.push({ obj: rootGrp, mode: 'fade' });
     this.scene.add(rootGrp);
 
-    // 4-lane Poly Haven asphalt avenue (Z: +7.8 .. +17.0, center +12.4)
+    // 4 полосы дороги
     const roadMat = this._pbrMat('asphalt', 0x3b3d3e, { normalScale: 0.75, extra: { metalness: 0.04 } });
     const road = new THREE.Mesh(new THREE.BoxGeometry(52.02, 0.06, 9.2), roadMat);
     road.position.set(0, -0.01, 12.4);
     road.receiveShadow = true;
     this.scene.add(road);
 
-    // Double center yellow-white divider + dashed lane markings
+    // двойная сплошная и пунктир
     const lineMat = new THREE.MeshStandardMaterial({ color: 0xe6e4de, roughness: 0.76 });
     const yellowMat = new THREE.MeshStandardMaterial({ color: 0xd4a938, roughness: 0.78 });
     [-0.14, 0.14].forEach((dz) => {
@@ -607,7 +608,7 @@ export class JasylStreetScene {
       });
     });
 
-    // Wide zebra crosswalk aligned with the accessible bridge & traffic lights
+    // зебра у мостика
     const stripeMat = new THREE.MeshStandardMaterial({ color: 0xefede8, roughness: 0.74 });
     for (let i = 0; i < 8; i++) {
       const st = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.015, 8.2), stripeMat);
@@ -616,7 +617,7 @@ export class JasylStreetScene {
       this.scene.add(st);
     }
 
-    // Dedicated muted forest-green paved bike lane (Z: +5.3 .. +7.4)
+    // зеленая велодорожка
     const bikeMat = new THREE.MeshStandardMaterial({ color: 0x2b614b, roughness: 0.80 });
     const bikeLane = new THREE.Mesh(new THREE.BoxGeometry(52.0, 0.09, 2.1), bikeMat);
     bikeLane.position.set(0, 0.025, 6.35);
@@ -630,7 +631,7 @@ export class JasylStreetScene {
       this.scene.add(bDash);
     }
 
-    // Limestone concrete curbs flanking bike lane & bio-aryk
+    // бордюры
     const curbMat = new THREE.MeshStandardMaterial({ color: 0xbcb8af, roughness: 0.86 });
     [7.70, 5.00].forEach((cz) => {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(52.02, 0.16, 0.30), curbMat);
@@ -640,8 +641,7 @@ export class JasylStreetScene {
       this.scene.add(curb);
     });
 
-    // BEFORE barren dirt/asphalt lot vs AFTER Poly Haven grassy cobblestone eco-paver plaza
-    // Stop cleanly at Z = +3.32 so the 52 m bio-aryk channel (Z = 3.34..4.86) stays completely open!
+    // плиты площади — режем на Z=+3.32 чтоб не перекрывали био-арык!
     const barrenSlab = new THREE.Mesh(
       new THREE.BoxGeometry(52.02, 0.08, 20.22),
       new THREE.MeshStandardMaterial({ map: this.tex.barren, roughness: 0.96 })
@@ -657,7 +657,7 @@ export class JasylStreetScene {
     this.afterGroups.push({ obj: ecoSlab, mode: 'slab' });
     this.scene.add(ecoSlab);
 
-    // Park turf lawns (Poly Haven leafy_grass PBR)
+    // газоны
     const grassMat = this._pbrMat('grass', 0x4b743f, { normalScale: 0.8 });
     grassMat.color.setHex(0x88b36d);
     const lawnGroup = new THREE.Group();
@@ -677,7 +677,7 @@ export class JasylStreetScene {
     this.afterGroups.push({ obj: lawnGroup, mode: 'rise' });
     this.scene.add(lawnGroup);
 
-    // 18 m yellow tactile inclusive paving strip along the bus stop sidewalk
+    // желтая тактильная плитка у остановки
     const tactileMat = new THREE.MeshStandardMaterial({ color: 0xd9a700, roughness: 0.72 });
     const tactile = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.025, 0.42), tactileMat);
     tactile.position.set(13.0, 0.095, 2.85);
@@ -692,7 +692,7 @@ export class JasylStreetScene {
     const oakMat = this._pbrMat('oak', 0x9b6e44, { normalScale: 0.55 });
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x262826, roughness: 0.42, metalness: 0.7 });
 
-    // Full 52 m continuous bio-aryk at Z = +4.1 (above plinth top y=-0.02, framed by curb walls y=+0.08)
+    // арык выше плиты (y=-0.02) иначе вода проваливается под землю
     const channelFloor = new THREE.Mesh(new THREE.BoxGeometry(52.04, 0.04, 1.56), gravelMat);
     channelFloor.material.color.setHex(0x3a545e);
     channelFloor.position.set(0, -0.015, 4.1);
@@ -707,7 +707,7 @@ export class JasylStreetScene {
       this.scene.add(wall);
     });
 
-    // BEFORE dry silted aryk
+    // сухой арык в режиме "до"
     const dryGrp = new THREE.Group();
     const dryBed = new THREE.Mesh(
       new THREE.BoxGeometry(51.9, 0.04, 1.36),
@@ -718,7 +718,7 @@ export class JasylStreetScene {
     this.beforeGroups.push(dryGrp);
     this.scene.add(dryGrp);
 
-    // Animated clear bio-aryk water (visible above solid plinth top y=-0.02)
+    // анимированная вода в арыке
     const waterGeo = new THREE.PlaneGeometry(51.95, 1.38, 64, 4);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.MeshPhysicalMaterial({
@@ -738,7 +738,7 @@ export class JasylStreetScene {
     this.afterGroups.push({ obj: this.arykWater, mode: 'fade' });
     this.scene.add(this.arykWater);
 
-    // Bridges at X = -15.5, -5.0, +4.3, +12.5
+    // 4 мостика через арык
     const bridgeXs = [-15.5, -5.0, 4.3, 12.5];
     const bioGrp = new THREE.Group();
     const rnd = mulberry(314);
@@ -875,7 +875,7 @@ export class JasylStreetScene {
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x242624, metalness: 0.72, roughness: 0.35 });
     const oakMat = this._pbrMat('oak', 0x9b6e44, { normalScale: 0.55 });
 
-    // === 1. LEFT/CENTER 5-STORY ALMATY MODERNIST BLOCK (19 × 13 × 5.2 m) ===
+    // левый 5-этажный дом (19x13 м)
     const b1Mat = this._pbrMat('plaster', 0xe2dbd0, { normalScale: 0.45, roughness: 0.94 });
     const b1 = new THREE.Mesh(new THREE.BoxGeometry(19.0, 13.0, 5.2), b1Mat);
     b1.position.set(-12.0, 6.5, -13.6);
@@ -911,8 +911,7 @@ export class JasylStreetScene {
     awningEdge.position.set(-15.8, 2.68, -9.45);
     bGrp.add(awningEdge);
 
-    // === 2. RIGHT 6-STORY CORNER APARTMENT BLOCK (17.2 × 15.6 × 5.2 m) ===
-    // Leaves an 8.7 m scenic central gap (X: -2.5 .. +6.2) framing Zailiyskiy Alatau mountains!
+    // правый 6-этажный дом — между ними просвет на горы
     const b2Mat = this._pbrMat('plaster', 0xdcd4c6, { normalScale: 0.45, roughness: 0.94 });
     b2Mat.color.setHex(0xdfd7c7);
     const b2 = new THREE.Mesh(new THREE.BoxGeometry(17.2, 15.6, 5.2), b2Mat);
@@ -936,7 +935,7 @@ export class JasylStreetScene {
 
     this._addWindowsToBlock(bGrp, { cx: 14.8, cz: -13.6, w: 17.2, h: 15.6, d: 5.2, floors: 6, cols: 5 });
 
-    // === 3. FAR-LEFT TIMBER & GLASS ECO-KIOSK / COMMUNITY PAVILION ===
+    // эко-киоск слева
     const kiosk = new THREE.Group();
     kiosk.position.set(-22.2, 0.08, -5.4);
     const kBase = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.18, 4.2), trimMat);
@@ -965,7 +964,7 @@ export class JasylStreetScene {
     kiosk.add(kSedum);
     bGrp.add(kiosk);
 
-    // === VERTICAL LIVING GREEN WALLS (AFTER) ===
+    // вертикальные зеленые фасады
     const wallGrp = new THREE.Group();
     const lwMat = new THREE.MeshStandardMaterial({ map: this.tex.livingWall, roughness: 0.88 });
 
@@ -1128,7 +1127,7 @@ export class JasylStreetScene {
     const oakMat = this._pbrMat('oak', 0x9b6e44, { normalScale: 0.6 });
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x242624, metalness: 0.72, roughness: 0.34 });
 
-    // 26 mixed Quaternius CC0 Almaty trees (elm, birch, Tien-Shan pine, heights 5.4–8.2 m)
+    // 26 деревьев (карагач, береза, ель)
     const treePlacements = [
       // West park & eco-kiosk grove
       ['treeC1', -23.6, -1.2, 7.2, 0.4], ['birch1', -21.2, 2.0, 6.2, 1.5], ['pine1', -24.0, -9.8, 8.0, 0.8],
@@ -1165,7 +1164,7 @@ export class JasylStreetScene {
       if (bk) parkGrp.add(bk);
     });
 
-    // Terracotta kids playground with oak slide tower + moss-green pitched roof + climbing boulder
+    // детская площадка с горкой и валуном
     const pgX = -16.8, pgZ = -6.8;
     const playPad = new THREE.Mesh(
       new THREE.CylinderGeometry(3.4, 3.4, 0.14, 32),
@@ -1259,7 +1258,7 @@ export class JasylStreetScene {
       clearcoat: 1.0,
     });
 
-    // BEFORE state: bare rusty stop pole
+    // старый столб остановки в режиме "до"
     const oldGrp = new THREE.Group();
     const oldPole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.065, 0.065, 3.3, 8),
@@ -1277,7 +1276,7 @@ export class JasylStreetScene {
     this.beforeGroups.push(oldGrp);
     this.scene.add(oldGrp);
 
-    // AFTER state: Upgraded 8.2 × 3.3 m Solar + Sedum Mist-Cooling Shelter
+    // новая зеленая остановка 8.2x3.3 м
     const platform = new THREE.Mesh(
       new THREE.BoxGeometry(9.0, 0.15, 3.6),
       new THREE.MeshStandardMaterial({ color: 0xcbc6bc, roughness: 0.88 })
@@ -1397,7 +1396,7 @@ export class JasylStreetScene {
   }
 
   _buildElectricBus() {
-    // Sculpted Almaty low-floor electric bus + 2 moving Kenney cars on the 4-lane avenue
+    // электробус и 2 тачки по своим полосам
     const bus = new THREE.Group();
     const shape = new THREE.Shape();
     const L = 8.4;
@@ -1531,7 +1530,7 @@ export class JasylStreetScene {
   }
 
   _buildBeforeClutter() {
-    // 6 parked Kenney CC0 cars + rubble rocks cluttering the barren 52×34 lot in Қазір (0%) mode
+    // машины на парковке в режиме "до"
     const carGrp = new THREE.Group();
     const specs = [
       ['sedan', -18.2, -3.5, 0.08, 1.44],
@@ -1625,7 +1624,7 @@ export class JasylStreetScene {
       return wc;
     };
 
-    // 12 architectural maquette scale figures across the 52×34 m quarter
+    // фигурки людей для масштаба (включая коляску на мостике)
     [
       [-9.0, 0.08, -2.0, 0x3b3d3a, 0.4, 1.02],
       [-10.2, 0.08, -1.6, 0x7c7265, -0.2, 0.94],
